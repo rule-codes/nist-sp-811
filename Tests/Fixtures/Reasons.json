@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/NIST SP 811/Rational+Ratio.swift ratio precondition",
+    "digest": "084db680c67f58ba-35b5f6fcee763be9",
+    "claim": "safe",
+    "reason": "ratio is internal, and each of its callers, in Temperature and in Unit.factor, hands over a literal denominator that is not 0, the one input that Rational.init(numerator:denominator:) refuses. So the initializer never throws.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/NIST SP 811/NIST.SP.811.Unit+Value.swift NIST.SP.`811`.Unit.numericalValue unrun",
+    "digest": "caf64c2b818b11d2",
+    "claim": "unreachable",
+    "reason": "divided(by:) refuses only a divisor of 0, and Unit.factor gives a positive number for every case. The compiler asks for the branch, since divided(by:) throws.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/NIST SP 811/Rational+Ratio.swift Rational.ratio unrun",
+    "digest": "652bf3f193a563a4",
+    "claim": "unreachable",
+    "reason": "ratio is internal, and each of its callers, in Temperature and in Unit.factor, hands over a literal denominator that is not 0, the one input that Rational.init(numerator:denominator:) refuses. The compiler asks for the branch, since the initializer throws.",
+    "writer": 9985
+  }
+]

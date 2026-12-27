@@ -180,6 +180,35 @@ private enum Printed {
         #expect(try NIST.SP.`811`.Unit.foot.conversion.applying(to: 10_000) == 3048)
     }
 
+    @Test func `a unit measures the quantity whose section of Appendix B lists it`() {
+        typealias Unit = NIST.SP.`811`.Unit
+        #expect(
+            Dictionary(grouping: Unit.allCases, by: \.quantity).mapValues(\.count)
+                == [.length: 16, .area: 6, .volume: 24, .mass: 14, .force: 8, .pressure: 16, .energy: 16, .power: 6]
+        )
+        let sections: [(quantity: BIPM.SI.Quantity, units: [Unit])] = [
+            (.length, [.fermi, .lightYear]),
+            (.area, [.squareInch, .acre]),
+            (.volume, [.cubicInch, .imperialFluidOunce]),
+            (.mass, [.carat, .slug]),
+            (.force, [.dyne, .poundal]),
+            (.pressure, [.technicalAtmosphere, .torr]),
+            (.energy, [.erg, .footPoundal]),
+            (.power, [.ergPerSecond, .electricHorsepower]),
+        ]
+        for (quantity, units) in sections {
+            for unit in units { #expect(unit.quantity == quantity, "\(unit)") }
+        }
+    }
+
+    @Test func `a value of every unit goes to the coherent SI unit and back`() throws {
+        for unit in NIST.SP.`811`.Unit.allCases {
+            let value = try unit.value(7).converted(to: unit.quantity.unit)
+            #expect(value.numericalValue == 7 * unit.factor, "\(unit)")
+            #expect(try unit.numericalValue(of: value) == 7, "\(unit)")
+        }
+    }
+
     @Test func `a value of another quantity is refused`() throws {
         let mass = try NIST.SP.`811`.Unit.pound.value(1)
         #expect(throws: BIPM.SI.Error.quantity) { try NIST.SP.`811`.Unit.foot.numericalValue(of: mass) }
